@@ -1,0 +1,115 @@
+---
+import type { ProductConfig } from '../content/products/schema.ts';
+
+interface Props {
+  product: ProductConfig;
+}
+
+const { product } = Astro.props;
+const links = product.toolbar?.links ?? [];
+const brandIcon = product.hero?.icon ?? product.favicon;
+---
+
+<header class="site-header">
+  <div class="page-shell">
+    <nav class="ming-toolbar ming-toolbar--sticky site-toolbar" aria-label={`${product.name} navigation`}>
+      <div class="ming-toolbar-leading">
+        <a class="ming-link toolbar-brand" href="#top">
+          <img
+            src={brandIcon}
+            alt=""
+            width="24"
+            height="24"
+            class="toolbar-icon"
+            decoding="async"
+          />
+          <span class="toolbar-name">{product.name}</span>
+        </a>
+      </div>
+      {links.length > 0 && (
+        <div class="ming-toolbar-actions">
+          <ul class="toolbar-links">
+            {links.map((link) => (
+              <li>
+                <a
+                  class="ming-link"
+                  href={link.href}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: var(--ming-surface);
+    border-bottom: var(--ming-border-width) solid var(--ming-rule);
+  }
+
+  .page-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding-inline: var(--ming-space-6);
+  }
+
+  .site-toolbar {
+    border-bottom: 0;
+    position: static;
+    gap: var(--ming-space-4);
+  }
+
+  .toolbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ming-space-2);
+    text-decoration: none;
+    color: var(--ming-text);
+    font-weight: 500;
+  }
+
+  .toolbar-brand:is(:hover, :focus-visible) {
+    color: var(--ming-accent);
+  }
+
+  .toolbar-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    flex: none;
+  }
+
+  .toolbar-name {
+    letter-spacing: -0.01em;
+  }
+
+  .toolbar-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ming-space-5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (max-width: 660px) {
+    .page-shell {
+      padding-inline: var(--ming-space-4);
+    }
+
+    .toolbar-links {
+      gap: var(--ming-space-3);
+    }
+  }
+</style>

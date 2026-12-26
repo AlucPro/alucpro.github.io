@@ -1,0 +1,185 @@
+---
+import type { ProductConfig } from '../content/products/schema.ts';
+
+interface Props {
+  product: ProductConfig;
+}
+
+const { product } = Astro.props;
+const hero = product.hero;
+const iconSrc = hero?.icon ?? product.favicon;
+const iconAlt = hero?.iconAlt ?? `${product.name} icon`;
+const subtitle = hero?.subtitle ?? product.tagline;
+const metaItems = hero?.metaItems ?? (product.versionLabel ? [product.versionLabel] : []);
+---
+
+<section class="hero" id="top" aria-labelledby="product-title">
+  <div class="hero-header">
+    <img
+      src={iconSrc}
+      alt={iconAlt}
+      width="96"
+      height="96"
+      class="hero-icon"
+      loading="eager"
+      decoding="sync"
+      fetchpriority="high"
+    />
+    <div class="hero-heading">
+      <h1 id="product-title" class="hero-title">{product.name}</h1>
+      <p class="hero-subtitle"><em>{subtitle}</em></p>
+    </div>
+  </div>
+
+  <p class="hero-description">{product.description}</p>
+
+  {(hero?.primaryCta || hero?.secondaryCta) && (
+    <div class="hero-actions">
+      {hero?.primaryCta && (
+        <a
+          class="ming-button ming-button--primary hero-cta"
+          href={hero.primaryCta.href}
+          target={hero.primaryCta.external ? '_blank' : undefined}
+          rel={hero.primaryCta.external ? 'noopener noreferrer' : undefined}
+        >
+          {hero.primaryCta.label}
+        </a>
+      )}
+      {hero?.secondaryCta && (
+        <a
+          class="ming-link hero-secondary"
+          href={hero.secondaryCta.href}
+          target={hero.secondaryCta.external ? '_blank' : undefined}
+          rel={hero.secondaryCta.external ? 'noopener noreferrer' : undefined}
+        >
+          {hero.secondaryCta.label}
+        </a>
+      )}
+    </div>
+  )}
+
+  {metaItems.length > 0 && (
+    <ul class="hero-meta" aria-label="Release details">
+      {metaItems.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--ming-space-8) var(--ming-space-6);
+    border-bottom: var(--ming-border-width) solid var(--ming-rule);
+  }
+
+  .hero-header {
+    display: flex;
+    align-items: center;
+    gap: var(--ming-space-5);
+  }
+
+  .hero-icon {
+    display: block;
+    width: 96px;
+    height: 96px;
+    flex: none;
+  }
+
+  .hero-heading {
+    min-width: 0;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: calc(var(--ming-size-en-title) * 1.25);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ming-text);
+  }
+
+  .hero-subtitle {
+    margin: var(--ming-space-2) 0 0;
+    font-size: var(--ming-size-en-subsection);
+    line-height: var(--ming-leading-en-heading);
+    color: var(--ming-text-muted);
+  }
+
+  .hero-description {
+    margin: var(--ming-space-5) 0 0;
+    max-width: 64ch;
+    font-size: var(--ming-size-en);
+    line-height: var(--ming-leading-meta);
+    color: var(--ming-text);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ming-space-5);
+    margin-top: var(--ming-space-6);
+  }
+
+  .hero-cta {
+    font-size: var(--ming-size-ui);
+    font-weight: 500;
+    padding: 0.7em 1.25em;
+  }
+
+  .hero-secondary {
+    font-size: var(--ming-size-ui);
+    font-weight: 500;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ming-space-2) var(--ming-space-3);
+    list-style: none;
+    margin: var(--ming-space-6) 0 0;
+    padding: var(--ming-space-4) 0 0;
+    border-top: var(--ming-border-width) solid var(--ming-rule);
+    color: var(--ming-text-meta);
+    font-family: var(--ming-font-mono);
+    font-size: var(--ming-size-meta);
+    line-height: var(--ming-leading-meta);
+  }
+
+  .hero-meta li + li::before {
+    content: '·';
+    margin-right: var(--ming-space-3);
+    color: var(--ming-rule-strong);
+  }
+
+  @media (max-width: 660px) {
+    .hero {
+      padding-block: var(--ming-space-6);
+    }
+
+    .hero-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--ming-space-4);
+    }
+
+    .hero-icon {
+      width: 80px;
+      height: 80px;
+    }
+
+    .hero-title {
+      font-size: var(--ming-size-en-title);
+    }
+
+    .hero-actions {
+      gap: var(--ming-space-4);
+    }
+
+    .hero-cta {
+      width: 100%;
+    }
+  }
+</style>

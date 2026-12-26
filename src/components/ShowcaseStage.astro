@@ -1,0 +1,234 @@
+---
+import type { ProductMedia } from '../content/products/schema.ts';
+
+interface Props {
+  items: ProductMedia[];
+  productName: string;
+}
+
+const { items, productName } = Astro.props;
+const stageId = 'showcase-stage';
+---
+
+<section class="showcase" id="showcase" aria-labelledby="showcase-heading">
+  <div class="showcase-head">
+    <h2 id="showcase-heading" class="section-heading">Screenshots</h2>
+    <div
+      class="ming-filters showcase-filters"
+      role="group"
+      aria-label={`${productName} screenshot views`}
+      data-showcase-controls={stageId}
+    >
+      {items.map((item, index) => {
+        const panelId = `showcase-panel-${item.id ?? index}`;
+        const label = item.label ?? `View ${index + 1}`;
+        return (
+          <button
+            type="button"
+            class="ming-filter showcase-tab"
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            aria-controls={panelId}
+            data-showcase-target={panelId}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+
+  <div id={stageId} class="showcase-stage">
+    {items.map((item, index) => {
+      const panelId = `showcase-panel-${item.id ?? index}`;
+      const isFirst = index === 0;
+      return (
+        <figure
+          id={panelId}
+          class="showcase-panel"
+          data-showcase-panel
+          data-initial-active={isFirst ? 'true' : 'false'}
+        >
+          <div class="showcase-frame">
+            <img
+              src={item.src}
+              alt={item.alt}
+              width={item.width}
+              height={item.height}
+              loading={isFirst ? 'eager' : 'lazy'}
+              decoding={isFirst ? 'sync' : 'async'}
+              fetchpriority={isFirst ? 'high' : undefined}
+              class="showcase-img"
+              style={`aspect-ratio: ${item.width} / ${item.height};`}
+            />
+          </div>
+          {item.caption && (
+            <figcaption class="showcase-caption">
+              <span class="showcase-caption-index">
+                {String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+              </span>
+              <span class="showcase-caption-text">{item.caption}</span>
+              <span class="showcase-caption-dim">
+                {item.width} × {item.height}
+              </span>
+            </figcaption>
+          )}
+        </figure>
+      );
+    })}
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const stage = document.getElementById('showcase-stage');
+    const controls = document.querySelector('[data-showcase-controls="showcase-stage"]');
+    if (!stage || !controls) return;
+
+    const buttons = Array.from(controls.querySelectorAll('button[data-showcase-target]'));
+    const panels = Array.from(stage.querySelectorAll('[data-showcase-panel]'));
+    if (buttons.length === 0 || panels.length === 0) return;
+
+    const activate = (targetId) => {
+      for (const button of buttons) {
+        const active = button.getAttribute('data-showcase-target') === targetId;
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.id !== targetId;
+      }
+    };
+
+    stage.setAttribute('data-enhanced', 'true');
+    controls.setAttribute('data-enhanced', 'true');
+    activate(panels[0].id);
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const targetId = button.getAttribute('data-showcase-target');
+        if (targetId) activate(targetId);
+      });
+
+      button.addEventListener('keydown', (event) => {
+        const currentIndex = buttons.indexOf(button);
+        let nextIndex = -1;
+        if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % buttons.length;
+        else if (event.key === 'ArrowLeft')
+          nextIndex = (currentIndex - 1 + buttons.length) % buttons.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = buttons.length - 1;
+
+        if (nextIndex !== -1) {
+          event.preventDefault();
+          const nextButton = buttons[nextIndex];
+          const targetId = nextButton.getAttribute('data-showcase-target');
+          if (targetId) activate(targetId);
+          nextButton.focus();
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .showcase {
+    padding-block: var(--ming-space-8);
+    border-bottom: var(--ming-border-width) solid var(--ming-rule);
+    scroll-margin-top: 72px;
+  }
+
+  .showcase-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ming-space-3) var(--ming-space-5);
+    margin-bottom: var(--ming-space-4);
+  }
+
+  .section-heading {
+    margin: 0;
+    font-size: var(--ming-size-en-section);
+    font-weight: 500;
+    line-height: var(--ming-leading-en-heading);
+    color: var(--ming-text);
+  }
+
+  /* Hide interactive filter buttons if JavaScript is unavailable so no control is inert. */
+  .showcase-filters:not([data-enhanced]) {
+    display: none;
+  }
+
+  .showcase-filters {
+    font-size: var(--ming-size-ui);
+    font-weight: 500;
+  }
+
+  .showcase-tab[aria-pressed='true'] {
+    text-decoration-thickness: 2px;
+  }
+
+  .showcase-stage {
+    display: grid;
+    gap: var(--ming-space-6);
+  }
+
+  .showcase-stage[data-enhanced] {
+    display: block;
+  }
+
+  .showcase-panel {
+    margin: 0;
+    border: var(--ming-border-width) solid var(--ming-rule);
+    background-color: var(--ming-surface);
+  }
+
+  .showcase-frame {
+    background-color: var(--ming-surface-code);
+    overflow: hidden;
+  }
+
+  .showcase-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .showcase-caption {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--ming-space-2) var(--ming-space-4);
+    align-items: baseline;
+    padding: var(--ming-space-3) var(--ming-space-4);
+    border-top: var(--ming-border-width) solid var(--ming-rule);
+    color: var(--ming-text-muted);
+    font-size: var(--ming-size-meta);
+    line-height: var(--ming-leading-meta);
+  }
+
+  .showcase-caption-index,
+  .showcase-caption-dim {
+    font-family: var(--ming-font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ming-text-meta);
+  }
+
+  .showcase-caption-text {
+    color: var(--ming-text);
+  }
+
+  @media (max-width: 660px) {
+    .showcase {
+      padding-block: var(--ming-space-6);
+    }
+
+    .showcase-caption {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ming-space-1);
+    }
+
+    .showcase-caption-dim {
+      display: none;
+    }
+  }
+</style>

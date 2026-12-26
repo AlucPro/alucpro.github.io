@@ -1,0 +1,54 @@
+---
+import FeatureGrid from '../../components/FeatureGrid.astro';
+import InstallGuide from '../../components/InstallGuide.astro';
+import ProductFooter from '../../components/ProductFooter.astro';
+import ProductHero from '../../components/ProductHero.astro';
+import ShowcaseStage from '../../components/ShowcaseStage.astro';
+import SiteToolbar from '../../components/SiteToolbar.astro';
+import SpecsTable from '../../components/SpecsTable.astro';
+import { products, type ProductConfig } from '../../content/products/index.ts';
+import ProductLayout from '../../layouts/ProductLayout.astro';
+
+export function getStaticPaths() {
+  return products.map((product) => ({
+    params: { product: product.slug },
+    props: { product },
+  }));
+}
+
+interface Props {
+  product: ProductConfig;
+}
+
+const { product } = Astro.props;
+---
+
+<ProductLayout product={product}>
+  <SiteToolbar product={product} />
+  <main class="product-main">
+    <ProductHero product={product} />
+    {product.media && product.media.length > 0 && (
+      <ShowcaseStage items={product.media} productName={product.name} />
+    )}
+    {product.features && product.features.length > 0 && (
+      <FeatureGrid features={product.features} />
+    )}
+    {product.specs && <SpecsTable specs={product.specs} />}
+    {product.install && <InstallGuide install={product.install} />}
+  </main>
+  <ProductFooter product={product} />
+</ProductLayout>
+
+<style>
+  .product-main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding-inline: var(--ming-space-6);
+  }
+
+  @media (max-width: 660px) {
+    .product-main {
+      padding-inline: var(--ming-space-4);
+    }
+  }
+</style>

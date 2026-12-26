@@ -1,0 +1,252 @@
+---
+import type { ProductInstallConfig } from '../content/products/schema.ts';
+
+interface Props {
+  install: ProductInstallConfig;
+}
+
+const { install } = Astro.props;
+---
+
+<section class="install" id="install" aria-labelledby="install-heading">
+  <h2 id="install-heading" class="section-heading">
+    {install.heading ?? 'Install'}
+  </h2>
+
+  {install.lead && <p class="install-lead">{install.lead}</p>}
+
+  {install.notice && (
+    <div class="ming-notice install-notice" role="note" aria-label={install.notice.title ?? 'Notice'}>
+      {install.notice.title && <p class="install-notice-title">{install.notice.title}</p>}
+      <p class="install-notice-body">
+        {install.notice.message}{' '}
+        {install.notice.link && (
+          <a
+            class="ming-link"
+            href={install.notice.link.href}
+            target={install.notice.link.external ? '_blank' : undefined}
+            rel={install.notice.link.external ? 'noopener noreferrer' : undefined}
+          >
+            {install.notice.link.label}
+          </a>
+        )}
+      </p>
+    </div>
+  )}
+
+  {install.code && (
+    <div class="code-block" data-copy-block>
+      <div class="ming-code-toolbar">
+        <span>{install.code.label}</span>
+        <span class="copy-controls">
+          <span class="copy-status" role="status" aria-live="polite" data-copy-status></span>
+          <button
+            type="button"
+            class="ming-code-copy"
+            data-copy-target="install-cmd"
+          >
+            Copy
+          </button>
+        </span>
+      </div>
+      <pre class="ming-code" id="install-cmd"><code data-lang={install.code.language}>{install.code.content}</code></pre>
+    </div>
+  )}
+
+  {install.alternative && <p class="install-alt">{install.alternative}</p>}
+
+  {install.disclosures && install.disclosures.length > 0 && (
+    <div class="install-disclosures">
+      {install.disclosures.map((disclosure, index) => {
+        const snippetId = `disclosure-cmd-${index}`;
+        return (
+          <details class="ming-disclosure install-disclosure">
+            <summary>{disclosure.summary}</summary>
+            <div class="disclosure-body">
+              {disclosure.paragraphs?.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+              {disclosure.code && (
+                <div class="code-block" data-copy-block>
+                  <div class="ming-code-toolbar">
+                    <span>{disclosure.code.label}</span>
+                    <span class="copy-controls">
+                      <span class="copy-status" role="status" aria-live="polite" data-copy-status></span>
+                      <button
+                        type="button"
+                        class="ming-code-copy"
+                        data-copy-target={snippetId}
+                      >
+                        Copy
+                      </button>
+                    </span>
+                  </div>
+                  <pre class="ming-code" id={snippetId}><code data-lang={disclosure.code.language}>{disclosure.code.content}</code></pre>
+                </div>
+              )}
+              {disclosure.note && <p class="disclosure-note">{disclosure.note}</p>}
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  )}
+</section>
+
+<script is:inline>
+  (() => {
+    const copyButtons = document.querySelectorAll('button[data-copy-target]');
+    for (const button of copyButtons) {
+      let resetTimer;
+      button.addEventListener('click', async () => {
+        const targetId = button.getAttribute('data-copy-target');
+        const block = button.closest('[data-copy-block]');
+        const target = targetId ? document.getElementById(targetId) : null;
+        const status = block ? block.querySelector('[data-copy-status]') : null;
+        const text = target ? (target.textContent ?? '').trim() : '';
+
+        if (!text) return;
+
+        const setFeedback = (label, statusText) => {
+          button.textContent = label;
+          if (status) status.textContent = statusText;
+          if (resetTimer) window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(() => {
+            button.textContent = 'Copy';
+            if (status) status.textContent = '';
+          }, 2400);
+        };
+
+        try {
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+            throw new Error('Clipboard API unavailable');
+          }
+          await navigator.clipboard.writeText(text);
+          setFeedback('Copied', 'Copied to clipboard');
+        } catch {
+          setFeedback('Copy failed', 'Copy failed — please select and copy manually');
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .install {
+    padding-block: var(--ming-space-8);
+    scroll-margin-top: 72px;
+  }
+
+  .section-heading {
+    margin: 0 0 var(--ming-space-3);
+    font-size: var(--ming-size-en-section);
+    font-weight: 500;
+    line-height: var(--ming-leading-en-heading);
+    color: var(--ming-text);
+  }
+
+  .install-lead {
+    margin: 0;
+    max-width: 68ch;
+    font-size: var(--ming-size-en);
+    line-height: var(--ming-leading-meta);
+    color: var(--ming-text-muted);
+  }
+
+  .install-notice {
+    margin: var(--ming-space-5) 0 0;
+    padding: var(--ming-space-4);
+    border: var(--ming-border-width) solid var(--ming-rule);
+    border-left: 3px solid var(--ming-error);
+    background-color: var(--ming-surface-hover);
+    color: var(--ming-text);
+    font-size: var(--ming-size-ui);
+    line-height: var(--ming-leading-meta);
+  }
+
+  .install-notice-title {
+    margin: 0 0 var(--ming-space-1);
+    font-weight: 500;
+    color: var(--ming-error);
+  }
+
+  .install-notice-body {
+    margin: 0;
+  }
+
+  .code-block {
+    margin-top: var(--ming-space-5);
+    border: var(--ming-border-width) solid var(--ming-rule);
+  }
+
+  .code-block .ming-code-toolbar {
+    margin-top: 0;
+  }
+
+  .code-block .ming-code {
+    margin: 0;
+    font-size: var(--ming-size-code);
+  }
+
+  .copy-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ming-space-3);
+  }
+
+  .copy-status {
+    font-size: var(--ming-size-meta);
+    color: var(--ming-accent);
+  }
+
+  .install-alt {
+    margin: var(--ming-space-4) 0 0;
+    font-size: var(--ming-size-ui);
+    line-height: var(--ming-leading-meta);
+    color: var(--ming-text-muted);
+  }
+
+  .install-disclosures {
+    margin-top: var(--ming-space-6);
+    border-top: var(--ming-border-width) solid var(--ming-rule);
+  }
+
+  .install-disclosure {
+    border-bottom: var(--ming-border-width) solid var(--ming-rule);
+  }
+
+  .disclosure-body {
+    padding: 0 0 var(--ming-space-5);
+    font-size: var(--ming-size-ui);
+    line-height: var(--ming-leading-meta);
+    color: var(--ming-text);
+  }
+
+  .disclosure-body p {
+    margin: var(--ming-space-2) 0 0;
+    max-width: 72ch;
+  }
+
+  .disclosure-note {
+    color: var(--ming-text-muted);
+    font-size: var(--ming-size-meta);
+  }
+
+  @media (max-width: 660px) {
+    .install {
+      padding-block: var(--ming-space-6);
+    }
+
+    .copy-status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+</style>

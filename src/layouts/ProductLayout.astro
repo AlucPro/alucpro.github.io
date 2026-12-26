@@ -1,0 +1,61 @@
+---
+import '@alucpro/ming-ui-core/theme.css';
+import '@alucpro/ming-ui-core/controls.css';
+import '@alucpro/ming-ui-core/prose.css';
+import type { ProductConfig } from '../content/products/schema.ts';
+
+interface Props {
+  product: ProductConfig;
+  title?: string;
+}
+
+const { product, title } = Astro.props;
+const lang = product.lang ?? 'en';
+const pageTitle = title ?? `${product.name} — ${product.tagline}`;
+const ogImageUrl = product.ogImage
+  ? new URL(product.ogImage, product.canonicalUrl).toString()
+  : undefined;
+---
+
+<!doctype html>
+<html lang={lang} data-ming-ui="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={product.description} />
+    <link rel="icon" type="image/png" href={product.favicon} />
+    <link rel="canonical" href={product.canonicalUrl} />
+    <link rel="stylesheet" href="./fonts/mono.css" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={product.description} />
+    <meta property="og:url" content={product.canonicalUrl} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {ogImageUrl && product.ogImageAlt && (
+      <meta property="og:image:alt" content={product.ogImageAlt} />
+    )}
+
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={product.description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+
+    <slot name="head" />
+  </head>
+  <body class="product-body">
+    <slot />
+  </body>
+</html>
+
+<style>
+  .product-body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--ming-surface);
+    color: var(--ming-text);
+    font-family: var(--ming-font-ui);
+    line-height: var(--ming-leading-en);
+  }
+</style>

@@ -1,0 +1,187 @@
+---
+import type { ProductSpecsConfig } from '../content/products/schema.ts';
+
+interface Props {
+  specs: ProductSpecsConfig;
+}
+
+const { specs } = Astro.props;
+const headers = specs.headers ?? ['Metric', 'Measurement'];
+const showNotesColumn = headers.length === 3;
+---
+
+<section class="specs" id="specs" aria-labelledby="specs-heading">
+  <h2 id="specs-heading" class="section-heading">
+    {specs.heading ?? 'Performance & Specifications'}
+  </h2>
+
+  {specs.rows && specs.rows.length > 0 && (
+    <div class="ming-prose specs-prose">
+      <div class="specs-table-wrap">
+        <table class="ming-table specs-table">
+          {specs.caption && <caption>{specs.caption}</caption>}
+          <thead>
+            <tr>
+              <th scope="col">{headers[0]}</th>
+              <th scope="col" data-align="right">
+                {headers[1]}
+              </th>
+              {showNotesColumn && <th scope="col">{headers[2]}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {specs.rows.map((row) => (
+              <tr>
+                <td class="specs-metric">{row.metric}</td>
+                <td class={row.numeric ? 'num specs-value' : 'specs-value'}>{row.value}</td>
+                {showNotesColumn && <td class="specs-note">{row.note ?? '—'}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )}
+
+  {specs.requirements && specs.requirements.length > 0 && (
+    <div class="requirements">
+      {specs.requirementsHeading && (
+        <h3 class="requirements-heading">{specs.requirementsHeading}</h3>
+      )}
+      <dl class="requirements-list">
+        {specs.requirements.map((item) => (
+          <div class="requirements-row">
+            <dt>{item.label}</dt>
+            <dd>{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )}
+</section>
+
+<style>
+  .specs {
+    padding-block: var(--ming-space-8);
+    border-bottom: var(--ming-border-width) solid var(--ming-rule);
+    scroll-margin-top: 72px;
+  }
+
+  .section-heading {
+    margin: 0 0 var(--ming-space-4);
+    font-size: var(--ming-size-en-section);
+    font-weight: 500;
+    line-height: var(--ming-leading-en-heading);
+    color: var(--ming-text);
+  }
+
+  .specs-prose {
+    max-width: none;
+  }
+
+  .specs-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .specs-table-wrap .specs-table {
+    display: table;
+    width: 100%;
+    max-width: none;
+    overflow-x: visible;
+    font-size: var(--ming-size-ui);
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .specs-table-wrap .specs-table :is(th, td) {
+    border-color: var(--ming-rule);
+    padding: 0.65em 0.85em;
+    vertical-align: top;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .specs-table-wrap .specs-table th {
+    background-color: var(--ming-surface-code);
+    font-weight: 500;
+    color: var(--ming-text);
+    white-space: nowrap;
+  }
+
+  .specs-value {
+    white-space: nowrap;
+    font-weight: 500;
+    color: var(--ming-text);
+  }
+
+  .specs-note {
+    color: var(--ming-text-muted);
+  }
+
+  .requirements {
+    margin-top: var(--ming-space-6);
+  }
+
+  .requirements-heading {
+    margin: 0 0 var(--ming-space-3);
+    font-size: var(--ming-size-en-subsection);
+    font-weight: 500;
+    color: var(--ming-text);
+  }
+
+  .requirements-list {
+    margin: 0;
+    border-top: var(--ming-border-width) solid var(--ming-rule);
+  }
+
+  .requirements-row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--ming-space-2) var(--ming-space-4);
+    padding: var(--ming-space-3) 0;
+    border-bottom: var(--ming-border-width) solid var(--ming-rule);
+    font-size: var(--ming-size-ui);
+    line-height: var(--ming-leading-meta);
+  }
+
+  .requirements-row dt {
+    color: var(--ming-text-meta);
+    font-weight: 500;
+  }
+
+  .requirements-row dd {
+    margin: 0;
+    color: var(--ming-text);
+  }
+
+  @media (max-width: 660px) {
+    .specs {
+      padding-block: var(--ming-space-6);
+    }
+
+    /* Keep table layout intact inside .specs-table-wrap so columns scroll cleanly without mid-word breaks. */
+    .specs-table-wrap .specs-table {
+      display: table;
+      width: 100%;
+      min-width: 640px;
+      max-width: none;
+      overflow-x: visible;
+      font-size: var(--ming-size-meta);
+    }
+
+    .specs-metric {
+      min-width: 210px;
+    }
+
+    .specs-note {
+      min-width: 230px;
+    }
+
+    .requirements-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ming-space-1);
+    }
+  }
+</style>

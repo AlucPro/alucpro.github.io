@@ -1,0 +1,23 @@
+{
+  "name": "alucpro-github-io",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.7.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/sync-dist.mjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@alucpro/ming-ui-core": "0.2.0",
+    "astro": "7.4.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "rolldown": "1.5.1"
+    }
+  }
+}

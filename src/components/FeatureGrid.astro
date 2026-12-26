@@ -1,0 +1,90 @@
+---
+import type { ProductFeature } from '../content/products/schema.ts';
+
+interface Props {
+  features: ProductFeature[];
+  heading?: string;
+}
+
+const { features, heading = 'Highlights' } = Astro.props;
+---
+
+<section class="features" id="highlights" aria-labelledby="highlights-heading">
+  <h2 id="highlights-heading" class="section-heading">{heading}</h2>
+  <div class="features-grid">
+    {features.map((feature) => (
+      <article class="feature-cell">
+        {feature.meta && <p class="feature-meta">{feature.meta}</p>}
+        <h3 class="feature-title">{feature.title}</h3>
+        <p class="feature-description">{feature.description}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .features {
+    padding-block: var(--ming-space-8);
+    border-bottom: var(--ming-border-width) solid var(--ming-rule);
+    scroll-margin-top: 72px;
+  }
+
+  .section-heading {
+    margin: 0 0 var(--ming-space-5);
+    font-size: var(--ming-size-en-section);
+    font-weight: 500;
+    line-height: var(--ming-leading-en-heading);
+    color: var(--ming-text);
+  }
+
+  /* 1px uniform hairline grid via background gap */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ming-border-width);
+    background-color: var(--ming-rule);
+    border: var(--ming-border-width) solid var(--ming-rule);
+  }
+
+  .feature-cell {
+    padding: var(--ming-space-6);
+    background-color: var(--ming-surface);
+  }
+
+  .feature-meta {
+    margin: 0 0 var(--ming-space-2);
+    font-family: var(--ming-font-mono);
+    font-size: var(--ming-size-meta);
+    color: var(--ming-text-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .feature-title {
+    margin: 0;
+    font-size: var(--ming-size-en-subsection);
+    font-weight: 500;
+    line-height: var(--ming-leading-en-heading);
+    color: var(--ming-text);
+  }
+
+  .feature-description {
+    margin: var(--ming-space-2) 0 0;
+    font-size: var(--ming-size-en);
+    line-height: var(--ming-leading-meta);
+    color: var(--ming-text-muted);
+  }
+
+  @media (max-width: 660px) {
+    .features {
+      padding-block: var(--ming-space-6);
+    }
+
+    .features-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feature-cell {
+      padding: var(--ming-space-5) var(--ming-space-4);
+    }
+  }
+</style>
