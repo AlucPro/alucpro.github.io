@@ -12,11 +12,12 @@ const stageId = 'showcase-stage';
 
 <section class="showcase" id="showcase" aria-labelledby="showcase-heading">
   <div class="showcase-head">
-    <h2 id="showcase-heading" class="section-heading">Screenshots</h2>
+    <h2 id="showcase-heading" class="section-heading" data-i18n-text="showcase.heading">Screenshots</h2>
     <div
       class="ming-filters showcase-filters"
       role="group"
       aria-label={`${productName} screenshot views`}
+      data-i18n-attr="showcase.controls"
       data-showcase-controls={stageId}
     >
       {items.map((item, index) => {
@@ -29,6 +30,7 @@ const stageId = 'showcase-stage';
             aria-pressed={index === 0 ? 'true' : 'false'}
             aria-controls={panelId}
             data-showcase-target={panelId}
+            data-i18n-text={`media.${index}.label`}
           >
             {label}
           </button>
@@ -59,6 +61,7 @@ const stageId = 'showcase-stage';
               fetchpriority={isFirst ? 'high' : undefined}
               class="showcase-img"
               style={`aspect-ratio: ${item.width} / ${item.height};`}
+              data-i18n-attr={`media.${index}.img`}
             />
           </div>
           {item.caption && (
@@ -66,7 +69,7 @@ const stageId = 'showcase-stage';
               <span class="showcase-caption-index">
                 {String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
               </span>
-              <span class="showcase-caption-text">{item.caption}</span>
+              <span class="showcase-caption-text" data-i18n-text={`media.${index}.caption`}>{item.caption}</span>
               <span class="showcase-caption-dim">
                 {item.width} × {item.height}
               </span>

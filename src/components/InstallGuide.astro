@@ -9,23 +9,29 @@ const { install } = Astro.props;
 ---
 
 <section class="install" id="install" aria-labelledby="install-heading">
-  <h2 id="install-heading" class="section-heading">
+  <h2 id="install-heading" class="section-heading" data-i18n-text="install.heading">
     {install.heading ?? 'Install'}
   </h2>
 
-  {install.lead && <p class="install-lead">{install.lead}</p>}
+  {install.lead && <p class="install-lead" data-i18n-text="install.lead">{install.lead}</p>}
 
   {install.notice && (
-    <div class="ming-notice install-notice" role="note" aria-label={install.notice.title ?? 'Notice'}>
-      {install.notice.title && <p class="install-notice-title">{install.notice.title}</p>}
+    <div
+      class="ming-notice install-notice"
+      role="note"
+      aria-label={install.notice.title ?? 'Notice'}
+      data-i18n-attr="install.notice"
+    >
+      {install.notice.title && <p class="install-notice-title" data-i18n-text="install.notice.title">{install.notice.title}</p>}
       <p class="install-notice-body">
-        {install.notice.message}{' '}
+        <span data-i18n-text="install.notice.message">{install.notice.message}</span>{' '}
         {install.notice.link && (
           <a
             class="ming-link"
             href={install.notice.link.href}
             target={install.notice.link.external ? '_blank' : undefined}
             rel={install.notice.link.external ? 'noopener noreferrer' : undefined}
+            data-i18n-text="install.notice.link"
           >
             {install.notice.link.label}
           </a>
@@ -37,23 +43,24 @@ const { install } = Astro.props;
   {install.code && (
     <div class="code-block" data-copy-block>
       <div class="ming-code-toolbar">
-        <span>{install.code.label}</span>
+        <span data-i18n-text="install.code.label">{install.code.label}</span>
         <span class="copy-controls">
           <span class="copy-status" role="status" aria-live="polite" data-copy-status></span>
           <button
             type="button"
             class="ming-code-copy"
             data-copy-target="install-cmd"
+            data-i18n-text="install.copy"
           >
             Copy
           </button>
         </span>
       </div>
-      <pre class="ming-code" id="install-cmd"><code data-lang={install.code.language}>{install.code.content}</code></pre>
+      <pre class="ming-code" id="install-cmd"><code data-lang={install.code.language} data-i18n-text="install.code.content">{install.code.content}</code></pre>
     </div>
   )}
 
-  {install.alternative && <p class="install-alt">{install.alternative}</p>}
+  {install.alternative && <p class="install-alt" data-i18n-text="install.alternative">{install.alternative}</p>}
 
   {install.disclosures && install.disclosures.length > 0 && (
     <div class="install-disclosures">
@@ -61,30 +68,31 @@ const { install } = Astro.props;
         const snippetId = `disclosure-cmd-${index}`;
         return (
           <details class="ming-disclosure install-disclosure">
-            <summary>{disclosure.summary}</summary>
+            <summary data-i18n-text={`install.disclosures.${index}.summary`}>{disclosure.summary}</summary>
             <div class="disclosure-body">
-              {disclosure.paragraphs?.map((paragraph) => (
-                <p>{paragraph}</p>
+              {disclosure.paragraphs?.map((paragraph, pIndex) => (
+                <p data-i18n-text={`install.disclosures.${index}.p.${pIndex}`}>{paragraph}</p>
               ))}
               {disclosure.code && (
                 <div class="code-block" data-copy-block>
                   <div class="ming-code-toolbar">
-                    <span>{disclosure.code.label}</span>
+                    <span data-i18n-text={`install.disclosures.${index}.code.label`}>{disclosure.code.label}</span>
                     <span class="copy-controls">
                       <span class="copy-status" role="status" aria-live="polite" data-copy-status></span>
                       <button
                         type="button"
                         class="ming-code-copy"
                         data-copy-target={snippetId}
+                        data-i18n-text="install.copy"
                       >
                         Copy
                       </button>
                     </span>
                   </div>
-                  <pre class="ming-code" id={snippetId}><code data-lang={disclosure.code.language}>{disclosure.code.content}</code></pre>
+                  <pre class="ming-code" id={snippetId}><code data-lang={disclosure.code.language} data-i18n-text={`install.disclosures.${index}.code.content`}>{disclosure.code.content}</code></pre>
                 </div>
               )}
-              {disclosure.note && <p class="disclosure-note">{disclosure.note}</p>}
+              {disclosure.note && <p class="disclosure-note" data-i18n-text={`install.disclosures.${index}.note`}>{disclosure.note}</p>}
             </div>
           </details>
         );
@@ -95,9 +103,28 @@ const { install } = Astro.props;
 
 <script is:inline>
   (() => {
+    const getCopyUi = () => {
+      const ui = window.__alucProductI18nUi;
+      if (ui && ui.copyLabel) return ui;
+      return {
+        copyLabel: 'Copy',
+        copiedLabel: 'Copied',
+        copiedStatus: 'Copied to clipboard',
+        copyFailedLabel: 'Copy failed',
+        copyFailedStatus: 'Copy failed — please select and copy manually',
+      };
+    };
+
     const copyButtons = document.querySelectorAll('button[data-copy-target]');
     for (const button of copyButtons) {
       let resetTimer;
+      document.addEventListener('aluc:locale-change', () => {
+        if (resetTimer) window.clearTimeout(resetTimer);
+        button.textContent = getCopyUi().copyLabel;
+        const block = button.closest('[data-copy-block]');
+        const status = block ? block.querySelector('[data-copy-status]') : null;
+        if (status) status.textContent = '';
+      });
       button.addEventListener('click', async () => {
         const targetId = button.getAttribute('data-copy-target');
         const block = button.closest('[data-copy-block]');
@@ -107,12 +134,13 @@ const { install } = Astro.props;
 
         if (!text) return;
 
+        const ui = getCopyUi();
         const setFeedback = (label, statusText) => {
           button.textContent = label;
           if (status) status.textContent = statusText;
           if (resetTimer) window.clearTimeout(resetTimer);
           resetTimer = window.setTimeout(() => {
-            button.textContent = 'Copy';
+            button.textContent = getCopyUi().copyLabel;
             if (status) status.textContent = '';
           }, 2400);
         };
@@ -122,9 +150,9 @@ const { install } = Astro.props;
             throw new Error('Clipboard API unavailable');
           }
           await navigator.clipboard.writeText(text);
-          setFeedback('Copied', 'Copied to clipboard');
+          setFeedback(ui.copiedLabel, ui.copiedStatus);
         } catch {
-          setFeedback('Copy failed', 'Copy failed — please select and copy manually');
+          setFeedback(ui.copyFailedLabel, ui.copyFailedStatus);
         }
       });
     }

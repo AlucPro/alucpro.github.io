@@ -10,13 +10,13 @@ const { features, heading = 'Highlights' } = Astro.props;
 ---
 
 <section class="features" id="highlights" aria-labelledby="highlights-heading">
-  <h2 id="highlights-heading" class="section-heading">{heading}</h2>
+  <h2 id="highlights-heading" class="section-heading" data-i18n-text="highlights.heading">{heading}</h2>
   <div class="features-grid">
-    {features.map((feature) => (
+    {features.map((feature, index) => (
       <article class="feature-cell">
-        {feature.meta && <p class="feature-meta">{feature.meta}</p>}
-        <h3 class="feature-title">{feature.title}</h3>
-        <p class="feature-description">{feature.description}</p>
+        {feature.meta && <p class="feature-meta" data-i18n-text={`features.${index}.meta`}>{feature.meta}</p>}
+        <h3 class="feature-title" data-i18n-text={`features.${index}.title`}>{feature.title}</h3>
+        <p class="feature-description" data-i18n-text={`features.${index}.description`}>{feature.description}</p>
       </article>
     ))}
   </div>

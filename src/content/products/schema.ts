@@ -89,6 +89,27 @@ export interface ProductInstallConfig {
   disclosures?: ProductDisclosure[];
 }
 
+export interface ProductUiOverride {
+  showcaseHeading?: string;
+  highlightsHeading?: string;
+}
+
+export interface ProductLocalizedCopy {
+  tagline?: string;
+  description?: string;
+  ogImageAlt?: string;
+  versionLabel?: string;
+  toolbar?: ProductToolbarConfig;
+  hero?: ProductHeroConfig;
+  media?: Array<Pick<ProductMedia, 'id' | 'label' | 'alt' | 'caption'>>;
+  features?: ProductFeature[];
+  specs?: ProductSpecsConfig;
+  install?: ProductInstallConfig;
+  footerLinks?: ProductLink[];
+  copyright?: string;
+  ui?: ProductUiOverride;
+}
+
 export interface ProductConfig {
   /** URL-safe slug matching /^[a-z0-9]+(?:-[a-z0-9]+)*$/ (used for dist/<slug>/). */
   slug: string;
@@ -128,6 +149,8 @@ export interface ProductConfig {
   footerLinks?: ProductLink[];
   /** Optional copyright line shown in the footer. */
   copyright?: string;
+  /** Optional localized copy overrides (e.g. "zh-CN") for client-side language switching. */
+  locales?: Partial<Record<'en' | 'zh-CN', ProductLocalizedCopy>>;
 }
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

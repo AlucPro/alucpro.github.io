@@ -3,16 +3,21 @@ import type { ProductConfig } from '../content/products/schema.ts';
 
 interface Props {
   product: ProductConfig;
+  showLanguageSwitcher?: boolean;
 }
 
-const { product } = Astro.props;
+const { product, showLanguageSwitcher = false } = Astro.props;
 const links = product.toolbar?.links ?? [];
 const brandIcon = product.hero?.icon ?? product.favicon;
 ---
 
 <header class="site-header">
   <div class="page-shell">
-    <nav class="ming-toolbar ming-toolbar--sticky site-toolbar" aria-label={`${product.name} navigation`}>
+    <nav
+      class="ming-toolbar ming-toolbar--sticky site-toolbar"
+      aria-label={`${product.name} navigation`}
+      data-i18n-attr="toolbar.nav"
+    >
       <div class="ming-toolbar-leading">
         <a class="ming-link toolbar-brand" href="#top">
           <img
@@ -26,21 +31,37 @@ const brandIcon = product.hero?.icon ?? product.favicon;
           <span class="toolbar-name">{product.name}</span>
         </a>
       </div>
-      {links.length > 0 && (
+      {(links.length > 0 || showLanguageSwitcher) && (
         <div class="ming-toolbar-actions">
           <ul class="toolbar-links">
-            {links.map((link) => (
+            {links.map((link, index) => (
               <li>
                 <a
                   class="ming-link"
                   href={link.href}
                   target={link.external ? '_blank' : undefined}
                   rel={link.external ? 'noopener noreferrer' : undefined}
+                  data-i18n-text={`toolbar.links.${index}`}
                 >
                   {link.label}
                 </a>
               </li>
             ))}
+            {showLanguageSwitcher && (
+              <li>
+                <button
+                  type="button"
+                  class="ming-link toolbar-lang-switcher"
+                  data-i18n-switcher
+                  data-i18n-text="switcher.label"
+                  data-i18n-attr="switcher.btn"
+                  lang="zh-CN"
+                  aria-label="Switch language to Chinese"
+                >
+                  中文
+                </button>
+              </li>
+            )}
           </ul>
         </div>
       )}
@@ -101,6 +122,27 @@ const brandIcon = product.hero?.icon ?? product.favicon;
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  .toolbar-lang-switcher {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ming-text);
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .toolbar-lang-switcher:is(:hover, :focus-visible) {
+    color: var(--ming-accent);
+    text-decoration-thickness: 2px;
   }
 
   @media (max-width: 660px) {

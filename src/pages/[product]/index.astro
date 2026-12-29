@@ -8,6 +8,7 @@ import SiteToolbar from '../../components/SiteToolbar.astro';
 import SpecsTable from '../../components/SpecsTable.astro';
 import { products, type ProductConfig } from '../../content/products/index.ts';
 import ProductLayout from '../../layouts/ProductLayout.astro';
+import { buildProductI18nBundles, serializeJsonForScript } from '../../lib/i18n.ts';
 
 export function getStaticPaths() {
   return products.map((product) => ({
@@ -21,10 +22,13 @@ interface Props {
 }
 
 const { product } = Astro.props;
+const bundles = buildProductI18nBundles(product);
+const hasI18n = Boolean(bundles);
+const i18nJson = bundles ? serializeJsonForScript(bundles) : undefined;
 ---
 
-<ProductLayout product={product}>
-  <SiteToolbar product={product} />
+<ProductLayout product={product} hasI18n={hasI18n} i18nJson={i18nJson}>
+  <SiteToolbar product={product} showLanguageSwitcher={hasI18n} />
   <main class="product-main">
     <ProductHero product={product} />
     {product.media && product.media.length > 0 && (

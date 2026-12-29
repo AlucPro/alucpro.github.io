@@ -11,7 +11,7 @@ const showNotesColumn = headers.length === 3;
 ---
 
 <section class="specs" id="specs" aria-labelledby="specs-heading">
-  <h2 id="specs-heading" class="section-heading">
+  <h2 id="specs-heading" class="section-heading" data-i18n-text="specs.heading">
     {specs.heading ?? 'Performance & Specifications'}
   </h2>
 
@@ -19,22 +19,26 @@ const showNotesColumn = headers.length === 3;
     <div class="ming-prose specs-prose">
       <div class="specs-table-wrap">
         <table class="ming-table specs-table">
-          {specs.caption && <caption>{specs.caption}</caption>}
+          {specs.caption && <caption data-i18n-text="specs.caption">{specs.caption}</caption>}
           <thead>
             <tr>
-              <th scope="col">{headers[0]}</th>
-              <th scope="col" data-align="right">
+              <th scope="col" data-i18n-text="specs.headers.0">{headers[0]}</th>
+              <th scope="col" data-align="right" data-i18n-text="specs.headers.1">
                 {headers[1]}
               </th>
-              {showNotesColumn && <th scope="col">{headers[2]}</th>}
+              {showNotesColumn && <th scope="col" data-i18n-text="specs.headers.2">{headers[2]}</th>}
             </tr>
           </thead>
           <tbody>
-            {specs.rows.map((row) => (
+            {specs.rows.map((row, index) => (
               <tr>
-                <td class="specs-metric">{row.metric}</td>
-                <td class={row.numeric ? 'num specs-value' : 'specs-value'}>{row.value}</td>
-                {showNotesColumn && <td class="specs-note">{row.note ?? '—'}</td>}
+                <td class="specs-metric" data-i18n-text={`specs.rows.${index}.metric`}>{row.metric}</td>
+                <td class={row.numeric ? 'num specs-value' : 'specs-value'} data-i18n-text={`specs.rows.${index}.value`}>{row.value}</td>
+                {showNotesColumn && (
+                  <td class="specs-note" data-i18n-text={row.note ? `specs.rows.${index}.note` : undefined}>
+                    {row.note ?? '—'}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -46,13 +50,13 @@ const showNotesColumn = headers.length === 3;
   {specs.requirements && specs.requirements.length > 0 && (
     <div class="requirements">
       {specs.requirementsHeading && (
-        <h3 class="requirements-heading">{specs.requirementsHeading}</h3>
+        <h3 class="requirements-heading" data-i18n-text="specs.requirementsHeading">{specs.requirementsHeading}</h3>
       )}
       <dl class="requirements-list">
-        {specs.requirements.map((item) => (
+        {specs.requirements.map((item, index) => (
           <div class="requirements-row">
-            <dt>{item.label}</dt>
-            <dd>{item.value}</dd>
+            <dt data-i18n-text={`specs.requirements.${index}.label`}>{item.label}</dt>
+            <dd data-i18n-text={`specs.requirements.${index}.value`}>{item.value}</dd>
           </div>
         ))}
       </dl>

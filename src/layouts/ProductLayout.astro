@@ -7,9 +7,11 @@ import type { ProductConfig } from '../content/products/schema.ts';
 interface Props {
   product: ProductConfig;
   title?: string;
+  hasI18n?: boolean;
+  i18nJson?: string;
 }
 
-const { product, title } = Astro.props;
+const { product, title, hasI18n = false, i18nJson } = Astro.props;
 const lang = product.lang ?? 'en';
 const pageTitle = title ?? `${product.name} — ${product.tagline}`;
 const ogImageUrl = product.ogImage
@@ -43,9 +45,113 @@ const ogImageUrl = product.ogImage
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
 
     <slot name="head" />
+    {hasI18n && (
+      <script is:inline>
+        (() => {
+          const match = document.cookie.match(/(?:^|;\s*)aluc_ui=(en|zh-CN)(?:;|$)/);
+          if (match) {
+            document.documentElement.lang = match[1];
+            document.documentElement.dataset.uiLocale = match[1];
+          }
+        })();
+      </script>
+    )}
   </head>
   <body class="product-body">
     <slot />
+    {hasI18n && i18nJson && (
+      <>
+        <script is:inline type="application/json" id="product-i18n-data" set:html={i18nJson} />
+        <script is:inline>
+          (() => {
+            const dataEl = document.getElementById('product-i18n-data');
+            if (!dataEl) return;
+            let bundles;
+            try {
+              bundles = JSON.parse(dataEl.textContent || '{}');
+            } catch {
+              return;
+            }
+            const COOKIE_NAME = 'aluc_ui';
+            const PROD_DOMAIN = 'aluc.me';
+            const isValid = (value) => value === 'en' || value === 'zh-CN';
+            const readCookie = () => {
+              const match = document.cookie.match(/(?:^|;\s*)aluc_ui=(en|zh-CN)(?:;|$)/);
+              return match ? match[1] : null;
+            };
+            const writeCookie = (locale) => {
+              const host = (location.hostname || '').trim().toLowerCase().replace(/\.$/, '');
+              const isProd = host === PROD_DOMAIN || host.endsWith('.' + PROD_DOMAIN);
+              const secure = isProd || location.protocol === 'https:';
+              const parts = [`${COOKIE_NAME}=${encodeURIComponent(locale)}`];
+              if (isProd) parts.push(`Domain=${PROD_DOMAIN}`);
+              parts.push('Path=/');
+              if (secure) parts.push('Secure');
+              parts.push('SameSite=Lax');
+              parts.push('Max-Age=31536000');
+              document.cookie = parts.join('; ');
+            };
+            const setMeta = (selector, value) => {
+              const el = document.querySelector(selector);
+              if (el && typeof value === 'string') el.setAttribute('content', value);
+            };
+            const applyLocale = (locale) => {
+              const bundle = bundles[locale];
+              if (!bundle) return;
+              document.documentElement.lang = locale;
+              document.documentElement.dataset.uiLocale = locale;
+              if (bundle.pageTitle) document.title = bundle.pageTitle;
+              setMeta('meta[name="description"]', bundle.metaDescription);
+              setMeta('meta[property="og:title"]', bundle.pageTitle);
+              setMeta('meta[property="og:description"]', bundle.metaDescription);
+              if (bundle.ogImageAlt) setMeta('meta[property="og:image:alt"]', bundle.ogImageAlt);
+              setMeta('meta[name="twitter:title"]', bundle.pageTitle);
+              setMeta('meta[name="twitter:description"]', bundle.metaDescription);
+              for (const el of document.querySelectorAll('[data-i18n-text]')) {
+                const key = el.getAttribute('data-i18n-text');
+                if (key && Object.prototype.hasOwnProperty.call(bundle.texts, key)) {
+                  el.textContent = bundle.texts[key];
+                }
+              }
+              for (const el of document.querySelectorAll('[data-i18n-attr]')) {
+                const key = el.getAttribute('data-i18n-attr');
+                const map = key ? bundle.attrs[key] : null;
+                if (!map) continue;
+                for (const [attr, val] of Object.entries(map)) {
+                  el.setAttribute(attr, val);
+                }
+              }
+              window.__alucProductI18nUi = bundle.ui;
+              document.dispatchEvent(new CustomEvent('aluc:locale-change', { detail: { locale, ui: bundle.ui } }));
+            };
+
+            const initialAttr = document.documentElement.dataset.uiLocale;
+            const initial = (isValid(readCookie()) && readCookie()) || (isValid(initialAttr) && initialAttr) || (bundles.en ? 'en' : 'zh-CN');
+            applyLocale(bundles[initial] ? initial : 'en');
+
+            for (const btn of document.querySelectorAll('[data-i18n-switcher]')) {
+              btn.addEventListener('click', () => {
+                const current = isValid(document.documentElement.dataset.uiLocale)
+                  ? document.documentElement.dataset.uiLocale
+                  : 'en';
+                const next = current === 'en' ? 'zh-CN' : 'en';
+                if (!bundles[next]) return;
+                writeCookie(next);
+                applyLocale(next);
+              });
+            }
+
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState !== 'visible') return;
+              const fromCookie = readCookie();
+              if (fromCookie && bundles[fromCookie] && fromCookie !== document.documentElement.dataset.uiLocale) {
+                applyLocale(fromCookie);
+              }
+            });
+          })();
+        </script>
+      </>
+    )}
   </body>
 </html>
 
@@ -57,5 +163,9 @@ const ogImageUrl = product.ogImage
     color: var(--ming-text);
     font-family: var(--ming-font-ui);
     line-height: var(--ming-leading-en);
+  }
+
+  :global(html[lang='zh-CN']) .product-body {
+    line-height: var(--ming-leading-zh, 1.72);
   }
 </style>

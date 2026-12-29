@@ -24,14 +24,15 @@ const metaItems = hero?.metaItems ?? (product.versionLabel ? [product.versionLab
       loading="eager"
       decoding="sync"
       fetchpriority="high"
+      data-i18n-attr="hero.icon"
     />
     <div class="hero-heading">
       <h1 id="product-title" class="hero-title">{product.name}</h1>
-      <p class="hero-subtitle"><em>{subtitle}</em></p>
+      <p class="hero-subtitle"><em data-i18n-text="hero.subtitle">{subtitle}</em></p>
     </div>
   </div>
 
-  <p class="hero-description">{product.description}</p>
+  <p class="hero-description" data-i18n-text="hero.description">{product.description}</p>
 
   {(hero?.primaryCta || hero?.secondaryCta) && (
     <div class="hero-actions">
@@ -41,6 +42,7 @@ const metaItems = hero?.metaItems ?? (product.versionLabel ? [product.versionLab
           href={hero.primaryCta.href}
           target={hero.primaryCta.external ? '_blank' : undefined}
           rel={hero.primaryCta.external ? 'noopener noreferrer' : undefined}
+          data-i18n-text="hero.primaryCta"
         >
           {hero.primaryCta.label}
         </a>
@@ -51,6 +53,7 @@ const metaItems = hero?.metaItems ?? (product.versionLabel ? [product.versionLab
           href={hero.secondaryCta.href}
           target={hero.secondaryCta.external ? '_blank' : undefined}
           rel={hero.secondaryCta.external ? 'noopener noreferrer' : undefined}
+          data-i18n-text="hero.secondaryCta"
         >
           {hero.secondaryCta.label}
         </a>
@@ -59,9 +62,9 @@ const metaItems = hero?.metaItems ?? (product.versionLabel ? [product.versionLab
   )}
 
   {metaItems.length > 0 && (
-    <ul class="hero-meta" aria-label="Release details">
-      {metaItems.map((item) => (
-        <li>{item}</li>
+    <ul class="hero-meta" aria-label="Release details" data-i18n-attr="hero.meta">
+      {metaItems.map((item, index) => (
+        <li data-i18n-text={`hero.meta.${index}`}>{item}</li>
       ))}
     </ul>
   )}

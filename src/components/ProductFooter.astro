@@ -13,15 +13,16 @@ const footerLinks = product.footerLinks ?? [];
   <div class="page-shell">
     <div class="footer-inner">
       {footerLinks.length > 0 && (
-        <nav aria-label={`${product.name} footer links`}>
+        <nav aria-label={`${product.name} footer links`} data-i18n-attr="footer.nav">
           <ul class="footer-links">
-            {footerLinks.map((link) => (
+            {footerLinks.map((link, index) => (
               <li>
                 <a
                   class="ming-link"
                   href={link.href}
                   target={link.external ? '_blank' : undefined}
                   rel={link.external ? 'noopener noreferrer' : undefined}
+                  data-i18n-text={`footer.links.${index}`}
                 >
                   {link.label}
                 </a>
@@ -30,7 +31,7 @@ const footerLinks = product.footerLinks ?? [];
           </ul>
         </nav>
       )}
-      {product.copyright && <p class="footer-copy">{product.copyright}</p>}
+      {product.copyright && <p class="footer-copy" data-i18n-text="footer.copyright">{product.copyright}</p>}
     </div>
   </div>
 </footer>
